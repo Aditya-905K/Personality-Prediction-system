@@ -1,6 +1,14 @@
+<<<<<<< HEAD
 [theme]
 base = "dark"
 primaryColor = "#ff6f91"
 backgroundColor = "#17123a"
 secondaryBackgroundColor = "#0f0b29"
+=======
+[theme]
+base = "dark"
+primaryColor = "#ff6f91"
+backgroundColor = "#17123a"
+secondaryBackgroundColor = "#0f0b29"
+>>>>>>> a91e0152c6de5a795d069107a6ec15e808476d02
 textColor = "#f3eeff"

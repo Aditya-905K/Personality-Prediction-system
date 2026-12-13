@@ -71,7 +71,11 @@ The strongest separating features were `party_liking`, `alone_time_preference`, 
 
 ---
 
+<<<<<<< HEAD
 ## ⚙️ Methodology
+=======
+## 🔧 Methodology
+>>>>>>> a91e0152c6de5a795d069107a6ec15e808476d02
 
 1. **EDA**: null/duplicate checks, class balance (count plot), distribution plots, pair plots
 2. **Feature selection**: ANOVA F-test per feature against the target
@@ -159,7 +163,11 @@ print(labels[model.predict(sample)[0]])
 
 ---
 
+<<<<<<< HEAD
 ## ⚠️ Limitations
+=======
+## 🚧 Limitations
+>>>>>>> a91e0152c6de5a795d069107a6ec15e808476d02
 
 - **Synthetic data.** Labels were generated from the features, so ~99.6% accuracy reflects the data-generation rule, not real-world predictive power.
 - **Not psychology.** Introvert/Ambivert/Extrovert is a simplification. This is not a clinical or scientifically validated assessment.
