@@ -5,6 +5,9 @@ import pandas as pd
 import streamlit as st
 import streamlit.components.v1 as components
 
+# set_page_config must be the FIRST Streamlit call in the file
+st.set_page_config(page_title="Predict Your Personality", page_icon="🧠", layout="centered")
+
 # =====================================
 # 1. SETTINGS
 # =====================================
@@ -58,7 +61,7 @@ QUESTIONS = {
 # 2. LOAD MODEL FILES
 # =====================================
 
-@st.cache_resource
+@st.cache_resource(show_spinner=False)
 def load_artifacts():
     def _load(name):
         with open(os.path.join(BASE_DIR, name), "rb") as f:
@@ -71,6 +74,7 @@ def load_artifacts():
 
 
 model, scaler, features = load_artifacts()
+features = list(features)
 
 # Page 0 = Home, pages 1..N = questions, last page = Result
 N_Q = len(features)
@@ -79,7 +83,7 @@ N_PAGES = N_Q + 2
 
 
 def card(key):
-    """Bordered container with a stable CSS class (st-key-<key>) on newer Streamlit."""
+    """Bordered container with a stable CSS class (st-key-<key>)."""
     try:
         return st.container(border=True, key=key)
     except TypeError:
@@ -91,10 +95,8 @@ def title_of(feature):
 
 
 # =====================================
-# 3. PAGE CONFIG + 3D STYLING
+# 3. 3D STYLING
 # =====================================
-
-st.set_page_config(page_title="Predict Your Personality", page_icon="🧠", layout="wide")
 
 CSS = """
 <style>
@@ -109,7 +111,14 @@ html, body, [class*="css"], .stApp { font-family: 'DM Sans', sans-serif; }
 }
 header[data-testid="stHeader"] { background: transparent; }
 #MainMenu, footer { visibility: hidden; }
-.block-container { padding-top: 2.2rem; max-width: 980px; }
+
+/* ---------- Centered content ---------- */
+.block-container {
+  max-width: 760px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-top: 7vh;
+}
 
 /* ---------- Sidebar ---------- */
 section[data-testid="stSidebar"] { background: #0f0b29; border-right: 1px solid #2d2461; }
@@ -133,17 +142,17 @@ section[data-testid="stSidebar"] label[data-testid="stRadioOption"] > div > div:
 section[data-testid="stSidebar"] label[data-testid="stRadioOption"] { margin-bottom: 2px; }
 
 /* ---------- Question card (3D slab) ---------- */
-div[data-testid="stVerticalBlockBorderWrapper"], .st-key-qcard, .st-key-rcard {
+.st-key-qcard, .st-key-rcard {
   background: linear-gradient(145deg, #faf7ff, #e6dcff) !important; border: none !important; border-radius: 26px; padding: 1.2rem 1.6rem 1.4rem 1.6rem;
   box-shadow: 0 1px 0 #cfc1f7, 0 2px 0 #c8b9f4, 0 3px 0 #c1b0f1, 0 4px 0 #baa8ee, 0 5px 0 #b3a0eb, 0 6px 0 #ac98e8,
               0 7px 0 #a590e5, 0 8px 0 #9e88e2, 0 34px 50px rgba(0,0,0,.5);
   transform: perspective(1400px) rotateX(2.5deg); transition: transform .25s ease;
 }
-div[data-testid="stVerticalBlockBorderWrapper"]:hover, .st-key-qcard:hover, .st-key-rcard:hover { transform: perspective(1400px) rotateX(0deg) translateY(-3px); }
-div[data-testid="stVerticalBlockBorderWrapper"] *, .st-key-qcard *, .st-key-rcard * { color: #1d1740; }
-.qmeta { font-weight: 700; font-size: .95rem; color: #5b3fd0 !important; margin-bottom: .2rem; }
-.qtitle { font-family: 'Sora', sans-serif; font-weight: 700; font-size: 1.05rem; color: #6b5ca8 !important; margin: 0 0 .6rem 0; }
-.qtext { font-family: 'Sora', sans-serif; font-weight: 700; font-size: clamp(1.4rem, 3.4vw, 2rem); line-height: 1.25; margin: 0 0 1.4rem 0; max-width: 34ch; }
+.st-key-qcard:hover, .st-key-rcard:hover { transform: perspective(1400px) rotateX(0deg) translateY(-3px); }
+.st-key-qcard *, .st-key-rcard * { color: #1d1740; }
+.qmeta { font-weight: 700; font-size: .95rem; color: #5b3fd0 !important; margin-bottom: .2rem; text-align: center; }
+.qtitle { font-family: 'Sora', sans-serif; font-weight: 700; font-size: 1.05rem; color: #6b5ca8 !important; margin: 0 0 .6rem 0; text-align: center; }
+.qtext { font-family: 'Sora', sans-serif; font-weight: 700; font-size: clamp(1.4rem, 3.4vw, 2rem); line-height: 1.25; margin: 0 auto 1.4rem auto; max-width: 34ch; text-align: center; }
 .scale { display: flex; justify-content: space-between; font-size: .85rem; color: #6b5ca8 !important; margin-top: -.3rem; }
 [data-testid="stSlider"] div[role="slider"], [data-testid="stSlider"] div[data-rac][style*="position: absolute"] { background: #ff6f91 !important; box-shadow: 0 3px 0 #b83f5e; }
 [data-testid="stSlider"] [data-testid="stSliderThumbValue"] { color: #1d1740 !important; font-weight: 700; }
@@ -175,7 +184,7 @@ div[data-testid="stVerticalBlockBorderWrapper"] *, .st-key-qcard *, .st-key-rcar
 .bar-track { height: 20px; background: #d6c9fb; border-radius: 12px; box-shadow: inset 0 3px 5px rgba(60,40,140,.3); }
 .bar-fill { height: 20px; border-radius: 12px; background: linear-gradient(180deg, #7be8d5, #2fbfa8); box-shadow: 0 4px 0 #1f8f7d, 0 8px 12px rgba(0,0,0,.25); }
 .bar-fill.top { background: linear-gradient(180deg, #ff9fb4, #ff6f91); box-shadow: 0 4px 0 #b83f5e, 0 8px 12px rgba(0,0,0,.25); }
-.note { font-size: .85rem; opacity: .75; }
+.note { font-size: .85rem; opacity: .75; text-align: center; }
 .pagehint { color: #cfc6f5; text-align: center; margin-top: 1rem; font-size: .95rem; }
 </style>
 """
@@ -186,6 +195,8 @@ st.markdown(CSS, unsafe_allow_html=True)
 # 4. SESSION STATE + NAVIGATION
 # =====================================
 
+# Initial values are set ONCE here. The radio below gets NO index= argument,
+# which is what removes the "default value but also set via Session State" warning.
 st.session_state.setdefault("page", 0)
 st.session_state.setdefault("nav_radio", 0)
 st.session_state.setdefault("answers", {f: 5 for f in features})
@@ -195,7 +206,7 @@ st.session_state.setdefault("seen", set())
 def go(p):
     p = max(0, min(N_PAGES - 1, p))
     st.session_state.page = p
-    st.session_state.nav_radio = p      # keep the sidebar highlight in sync
+    st.session_state.nav_radio = p      # safe: runs in a callback, before the radio is drawn
 
 
 def sync_nav():
@@ -220,15 +231,18 @@ def nav_label(p):
     return f"Q{p}.  {title_of(features[p - 1])}"
 
 
+# Mark the current question as visited BEFORE the sidebar draws the progress bar
+if 1 <= st.session_state.page <= N_Q:
+    st.session_state.seen.add(st.session_state.page - 1)
+
 with st.sidebar:
     st.markdown("<p class='side-title'>🧠 Predict your personality</p>", unsafe_allow_html=True)
     st.markdown("<p class='side-sub'>Pick any question, or use Next and Previous.</p>", unsafe_allow_html=True)
     st.progress(len(st.session_state.seen) / N_Q, text=f"{len(st.session_state.seen)} of {N_Q} questions visited")
-    st.radio("Navigation", options=list(range(N_PAGES)), index=st.session_state.page, format_func=nav_label,
+    st.radio("Navigation", options=list(range(N_PAGES)), format_func=nav_label,
              key="nav_radio", on_change=sync_nav, label_visibility="collapsed")
 
 page = st.session_state.page
-
 
 
 # =====================================
@@ -351,7 +365,6 @@ def home_page():
 
 def question_page(p):
     feature = features[p - 1]
-    st.session_state.seen.add(p - 1)
 
     with card("qcard"):
         st.markdown(
@@ -390,7 +403,7 @@ def result_page():
         data = scaler.transform(input_df) if (USE_SCALER and scaler is not None) else input_df
 
         prediction = model.predict(data)[0]
-        result = PERSONALITY_LABELS.get(prediction, f"Class {prediction}")
+        result = PERSONALITY_LABELS.get(prediction, str(prediction))
         emoji, desc = TYPE_INFO.get(result, ("🧠", ""))
 
         st.markdown(
