@@ -2,6 +2,8 @@
 
 A machine learning project that predicts whether a person is an **Introvert**, **Extrovert**, or **Ambivert** from 26 behavioral and social trait scores. It includes a full training notebook and an interactive **Streamlit** web app.
 
+Website URL : https://aditya-905k-personality-prediction-system-app-nnfowc.streamlit.app/
+
 > ⚠️ **Read this first:** the dataset is **synthetic**, and the model scores ~99.6% accuracy because the labels were generated from the features. This is a learning project, **not** a validated psychological tool. See [Limitations](#-limitations).
 
 ---
