@@ -162,6 +162,7 @@ sample["alone_time_preference"] = 2
 labels = {0: "Ambivert", 1: "Extrovert", 2: "Introvert"}
 print(labels[model.predict(sample)[0]])
 ```
+<img width="4032" height="2908" alt="aditya-905k-personality-prediction-system-diagram" src="https://github.com/user-attachments/assets/1722923b-46e8-42f7-898c-5f85247f3050" />
 
 ---
 
